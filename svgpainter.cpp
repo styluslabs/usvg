@@ -25,6 +25,18 @@ void SvgPainter::drawNode(const SvgNode* node, const Rect& dirty)
   p->restore();
 }
 
+Image SvgPainter::toImage(const SvgDocument* doc, int w, int h, int painterFlags)
+{
+  Image img(w, h);
+  Painter painter((painterFlags & ~Painter::PAINT_MASK) | Painter::PAINT_SW, &img);
+  painter.setBackgroundColor(Color::INVALID_COLOR);  // skip BG since image already inited to zeros
+  painter.beginFrame();
+  painter.scale(w/doc->width().px(), h/doc->height().px());
+  SvgPainter(&painter).drawNode(doc);
+  painter.endFrame();
+  return img;
+}
+
 Rect SvgPainter::nodeBounds(const SvgNode* node)
 {
   ASSERT((p->createFlags & Painter::PAINT_MASK) == Painter::PAINT_NULL && "Cannot use same SvgPainter for drawing and bounds calc!");

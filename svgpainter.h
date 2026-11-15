@@ -41,6 +41,8 @@ public:
   static void elideText(SvgText* textnode, real maxWidth);
   static Rect calcDirtyRect(const SvgNode* node);
   static void clearDirty(const SvgNode* node);
+  // render document to w x h image (scaled to fit, transparent background) w/ SW renderer; RGBA, not premultiplied
+  static Image toImage(const SvgDocument* doc, int w, int h, int painterFlags = Painter::NO_TEXT);
 
 private:
   void initPainter();
