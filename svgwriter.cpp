@@ -132,7 +132,7 @@ void SvgWriter::writeAttribute(const SvgAttr& attr)
       // remove -1 used to terminate dash array (and any extra -1 from before this fix was added)
       while(!dashes.empty() && dashes.back() < 0)
         dashes.pop_back();
-      writeNumbersList(xml.getTemp(), dashes, ' ');
+      writeNumbersList(xml.getTemp(dashes.size()*(REAL_TO_STR_MAX_LEN + 1) + 1), dashes, ' ');
       xml.writeAttribute(attr.name(), xml.getTemp());
     }
     else
@@ -341,7 +341,8 @@ static inline char* writePathXY(char* ts, real x, real y, int prec)
 
 static size_t maxPathDataLen(const Path2D& m_path)
 {
-  static constexpr int MAX_CHARS_PER_POINT = 32;
+  // cmd char, 2 numbers, 2 separators (arc writes 4 numbers + "0 1 1 " for 3 points)
+  static constexpr int MAX_CHARS_PER_POINT = 2*REAL_TO_STR_MAX_LEN + 4;
   static constexpr int MIN_PATHD_STR_LEN = 256;
   return m_path.size()*MAX_CHARS_PER_POINT + MIN_PATHD_STR_LEN;
 }
@@ -458,11 +459,11 @@ void SvgWriter::_serialize(SvgRect* node)
 void SvgWriter::serializeTspan(SvgTspan* node)
 {
   if(!node->m_x.empty()) {
-    writeNumbersList(xml.getTemp(), node->m_x);
+    writeNumbersList(xml.getTemp(node->m_x.size()*(REAL_TO_STR_MAX_LEN + 1) + 1), node->m_x);
     xml.writeAttribute("x", xml.getTemp());
   }
   if(!node->m_y.empty()) {
-    writeNumbersList(xml.getTemp(), node->m_y);
+    writeNumbersList(xml.getTemp(node->m_y.size()*(REAL_TO_STR_MAX_LEN + 1) + 1), node->m_y);
     xml.writeAttribute("y", xml.getTemp());
   }
   //xml.writeAttribute("xml:space", "preserve");
