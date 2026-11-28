@@ -608,6 +608,16 @@ real Painter::textLineHeight()
   return lineh;
 }
 
+void Painter::textMetrics(real* ascent, real* descent, real* lineh)
+{
+  auto lock = getFonsLock(this);
+  float a = 0, d = 0, h = 0;
+  nvgTextMetrics(vg, &a, &d, &h);
+  if(ascent) *ascent = a;
+  if(descent) *descent = d;
+  if(lineh) *lineh = h;
+}
+
 void Painter::setTextAlign(TextAlign align)
 {
   nvgTextAlign(vg, align);

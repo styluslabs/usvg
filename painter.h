@@ -228,6 +228,8 @@ public:
   int textGlyphPositions(real x, real y, const char* start, const char* end, std::vector<GlyphPosition>* pos_out);
   std::string textBreakLines(const char* start, const char* end, float width, int maxLines);
   real textLineHeight();
+  // ascent (distance from baseline to top of line box, > 0), descent (baseline to bottom, < 0), and line height
+  void textMetrics(real* ascent, real* descent, real* lineh);
 
   // non-static because it needs sRGB
   NVGcolor colorToNVGColor(Color c, float alpha = -1);
