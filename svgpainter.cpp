@@ -72,6 +72,29 @@ std::vector<GlyphPosition> SvgPainter::glyphPositions(const SvgText* node)
   return positions;
 }
 
+void SvgPainter::textMetrics(const SvgText* node, real* ascent, real* descent, real* lineh, real* sampleWidth)
+{
+  p->save();
+  p->reset();
+  initPainter();
+  applyParentStyle(node, true);
+  applyStyle(node, true);
+  if(extraState().svgFont) {
+    // see drawTextText(); SVG fonts don't provide ascent and descent, so use typical values
+    real size = p->fontSize();
+    if(ascent) *ascent = 0.9*size;
+    if(descent) *descent = -0.2*size;
+    if(lineh) *lineh = 1.1*size;
+    if(sampleWidth) *sampleWidth = 0;
+  }
+  else {
+    p->textMetrics(ascent, descent, lineh);
+    if(sampleWidth) *sampleWidth = p->textBounds(0, 0, "Mi0 ");
+  }
+  extraStates.clear();
+  p->restore();
+}
+
 // really, we should either reset Painter except for transform and clip, or not set anything
 void SvgPainter::initPainter()
 {

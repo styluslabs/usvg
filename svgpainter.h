@@ -35,6 +35,10 @@ public:
   SvgPainter(Painter* _p) : p(_p) {}
   void drawNode(const SvgNode* node, const Rect& dirty = Rect());
   std::vector<GlyphPosition> glyphPositions(const SvgText* node);
+  // font metrics for text node (see Painter::textMetrics) - line height is the spacing of lines of <text>;
+  //  sampleWidth is width of a sample string, to detect changes (e.g. font family or weight) not affecting
+  //  vertical metrics (0 for SVG fonts)
+  void textMetrics(const SvgText* node, real* ascent, real* descent, real* lineh, real* sampleWidth = NULL);
   Rect nodeBounds(const SvgNode* node);
 
   static std::string breakText(const SvgText* node, real maxWidth);

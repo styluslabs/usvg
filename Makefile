@@ -35,4 +35,7 @@ DEFS = PUGIXML_NO_XPATH PUGIXML_NO_EXCEPTIONS NO_PAINTER_GL NO_PAINTER_SWU NO_MI
 
 LIBS =
 
+# fonts embedded as C arrays (see Makefile.unix)
+EMBED = test/Roboto-Regular.ttf
+
 include Makefile.unix

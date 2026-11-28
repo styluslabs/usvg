@@ -21,7 +21,7 @@
 #include "nanovg.h"
 #include "nanovg_sw.h"
 
-// generated with xxd -i Roboto-Regular.ttf
+// generated from Roboto-Regular.ttf by ulib/bin2c.c (see EMBED in Makefile)
 #include "Roboto-Regular.inl"
 
 static Image paintDoc(SvgDocument* doc, int paintflags, const std::string& outpngfile)
