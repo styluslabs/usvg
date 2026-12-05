@@ -575,6 +575,8 @@ SvgNode* SvgParser::createImageNode()
   real y = lengthToPx(useAttribute("y"), 0);
   real w = lengthToPx(useAttribute("width"), 0);
   real h = lengthToPx(useAttribute("height"), 0);
+  // we only support preserveAspectRatio="none" for <image> (always written by SvgWriter), so consume and ignore
+  useAttribute("preserveAspectRatio");
 
   Image image(0,0);
   if(targetref.startsWith("data")) {

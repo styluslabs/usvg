@@ -297,7 +297,8 @@ void SvgWriter::_serialize(SvgImage* node)
   xml.writeAttribute("y", m_bounds.top);
   if(m_bounds.width() > 0) xml.writeAttribute("width", m_bounds.width());
   if(m_bounds.height() > 0) xml.writeAttribute("height", m_bounds.height());
-  //xml.writeAttribute("preserveAspectRatio", "none");
+  // we always draw image stretched to fill bounds, which is not the SVG default (xMidYMid meet)
+  xml.writeAttribute("preserveAspectRatio", "none");
 
   // m_linkStr will be empty iff image successfully loaded from inline base64
   if(node->m_linkStr.empty()) {
