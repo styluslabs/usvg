@@ -692,29 +692,35 @@ NVGpaint Painter::getGradientPaint(const Gradient* grad)
   bool alphaonly = grad->stops().front().second.opaque() == grad->stops().back().second.opaque();
   bool multi = grad->stops().size() > 2 || (grad->stops().size() > 1 && xinterp && !alphaonly);
   // nanovg gradients basically assume param scale roughly matches actual size of object, in particular
-  //  clamping feather to be >= 1.0 and using 1e5 offset for linear grad
+  //  clamping feather to be >= 1.0 and using 1e5 offset for linear grad (so gradient length must be << 1e5) - so
+  //  we create gradient w/ start point (or center) at origin and size ~1000 and map to actual coords w/ xform
+  //  (previously coords were just scaled by 1000, which broke userSpaceOnUse gradients w/ coords > ~100)
   real scale = std::max(1000.0, std::max(deviceRect.width(), deviceRect.height()));
+  Point origin(0, 0);
   GradientStop stop1 = multi ? GradientStop(0, Color::BLACK) : grad->stops().front();
   GradientStop stop2 = multi ? GradientStop(1, Color::WHITE) : grad->stops().back();
   NVGcolor cin = colorToNVGColor(stop1.second);
   NVGcolor cout = colorToNVGColor(stop2.second);
   if(grad->type == Gradient::Linear) {
     const Gradient::LinearGradCoords& g = grad->coords.linear;
+    real len = std::sqrt((g.x2 - g.x1)*(g.x2 - g.x1) + (g.y2 - g.y1)*(g.y2 - g.y1));
+    if(len > 0) scale /= len;
     // we need s1 != s2 in order to specify direction of gradient
     real s1 = stop1.first;
     real s2 = stop2.first == s1 ? s1 + 0.1/scale : stop2.first;
-    real x1 = scale * ( g.x1 + s1*(g.x2 - g.x1) );
-    real y1 = scale * ( g.y1 + s1*(g.y2 - g.y1) );
-    real x2 = scale * ( g.x1 + s2*(g.x2 - g.x1) );
-    real y2 = scale * ( g.y1 + s2*(g.y2 - g.y1) );
-    paint = nvgLinearGradient(vg, x1, y1, x2, y2, cin, cout);
+    origin = Point(g.x1 + s1*(g.x2 - g.x1), g.y1 + s1*(g.y2 - g.y1));
+    real dx = scale * (s2 - s1)*(g.x2 - g.x1);
+    real dy = scale * (s2 - s1)*(g.y2 - g.y1);
+    paint = nvgLinearGradient(vg, 0, 0, dx, dy, cin, cout);
   }
   else if(grad->type == Gradient::Radial) {
     const Gradient::RadialGradCoords& g = grad->coords.radial;
+    if(g.radius > 0) scale /= g.radius;
+    origin = Point(g.cx, g.cy);
     // nanovg doesn't support offset radial gradients (fx != cx or fy != cy)
     real rin = scale * stop1.first*g.radius;  //Point(g.fx - g.cx, g.fy - g.cy).dist();
     real rout = scale * stop2.first*g.radius;
-    paint = nvgRadialGradient(vg, scale * g.cx, scale * g.cy, rin, rout, cin, cout);
+    paint = nvgRadialGradient(vg, 0, 0, rin, rout, cin, cout);
   }
   else if(grad->type == Gradient::Box) {
     const Gradient::BoxGradCoords& g = grad->coords.box;
@@ -765,6 +771,8 @@ NVGpaint Painter::getGradientPaint(const Gradient* grad)
   float xform[6];
   if(grad->type != Gradient::Box) {
     nvgTransformScale(xform, 1/scale, 1/scale);
+    nvgTransformMultiply(paint.xform, xform);
+    nvgTransformTranslate(xform, origin.x, origin.y);
     nvgTransformMultiply(paint.xform, xform);
   }
   if(grad->coordinateMode() == Gradient::ObjectBoundingMode && grad->objectBBox.isValid()) {
