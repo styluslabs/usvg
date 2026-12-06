@@ -357,6 +357,36 @@ static void pathArc(Path2D& path, real rx, real ry,
 }
 
 // we take vector to use so we don't need to alloc and free for every path
+// parse arguments for arc command: large-arc-flag and sweep-flag are single digits which need not be separated
+//  from following number, e.g. "a10 10 0 0120 0" (as written by svgo and other minifiers)
+static void parseArcArgs(StringRef& str, std::vector<real>& points)
+{
+  points.clear();
+  str.trimL();
+  for(int ii = 0; !str.isEmpty(); ++ii) {
+    int k = ii % 7;
+    if(k == 3 || k == 4) {
+      if(*str != '0' && *str != '1')
+        break;
+      points.push_back(*str - '0');
+      ++str;
+    }
+    else {
+      if(!(isDigit(*str) || *str == '-' || *str == '+' || *str == '.'))
+        break;
+      const char* s = str.data();
+      char* endptr;
+      points.push_back(strToReal(s, &endptr));
+      str += endptr - s;
+    }
+    str.trimL();
+    if(*str == ',') {
+      ++str;
+      str.trimL();
+    }
+  }
+}
+
 static bool parsePathData(const StringRef& dataStr, Path2D& path, std::vector<real>& points)
 {
   real x0 = 0, y0 = 0;  // initial point
@@ -369,7 +399,10 @@ static bool parsePathData(const StringRef& dataStr, Path2D& path, std::vector<re
     str.trimL();
     char pathElem = *str;
     ++str;
-    parseNumbersList(str, points);
+    if(pathElem == 'a' || pathElem == 'A')
+      parseArcArgs(str, points);
+    else
+      parseNumbersList(str, points);
     if(pathElem == 'z' || pathElem == 'Z')
       points.push_back(0);
     const real* num = points.data();
