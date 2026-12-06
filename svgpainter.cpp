@@ -677,8 +677,11 @@ Rect SvgPainter::_bounds(const SvgPath* node)
     strokewidth *= tf.avgScale();
 
   // no path is set for rect with zero width or height (to suppress drawing) but we still want bounds
-  if(node->pathType() == SvgNode::RECT)
-    return p->getTransform().mapRect(Rect(static_cast<const SvgRect*>(node)->m_rect).pad(strokewidth/2));
+  if(node->pathType() == SvgNode::RECT) {
+    const Rect& r = static_cast<const SvgRect*>(node)->m_rect;
+    // negative width or height is an error - not rendered, so no bounds
+    return r.isValid() ? p->getTransform().mapRect(Rect(r).pad(strokewidth/2)) : Rect();
+  }
   if(node->m_path.empty())
     return Rect();
   // I think we can just map the bounding rect if there is no rotation ... probably should add some tests!
