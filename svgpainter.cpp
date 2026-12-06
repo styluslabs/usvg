@@ -637,7 +637,6 @@ void SvgPainter::_draw(const SvgUse* node)
 void SvgPainter::_draw(const SvgText* node)
 {
   real lineh = 0;
-  p->setOpacity(p->opacity() * extraState().fillOpacity);
   drawTextTspans(node, Point(0,0), &lineh);
 }
 
@@ -879,8 +878,13 @@ Point SvgPainter::drawTextTspans(const SvgTspan* node, Point pos,
   std::vector<real> textX0 = appendTextCoords(textX, node->m_x);
   std::vector<real> textY0 = appendTextCoords(textY, node->m_y);
 
-  if(node->tspans().empty())
+  if(node->tspans().empty()) {
+    // apply fill-opacity here (not in _draw(SvgText)) so that value from <tspan> overrides value from <text>
+    real oldOpacity = p->opacity();
+    p->setOpacity(oldOpacity * extraState().fillOpacity);
     pos = drawTextText(node, pos, lineh, boundsOut, glyphPos);
+    p->setOpacity(oldOpacity);
+  }
   else {
     ExtraState& states = extraState();
     Painter::TextAlign oldTextAnchor = states.textAnchor;
