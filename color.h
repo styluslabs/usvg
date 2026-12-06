@@ -125,6 +125,7 @@ public:
   union { LinearGradCoords linear; RadialGradCoords radial; BoxGradCoords box; } coords;
   GradientStops gradStops;
   Rect objectBBox;
+  Transform2D gradTransform;  // gradientTransform - in bounding box units for ObjectBoundingMode
   mutable UniqueHandle painterHandle = -1;
 
   enum CoordinateMode { userSpaceOnUseMode, ObjectBoundingMode } coordMode = ObjectBoundingMode;
@@ -156,6 +157,7 @@ public:
   // stops should be added in order
   void addStop(real pos, Color color) { gradStops.emplace_back(pos, color); invalidate(); }
   void setObjectBBox(const Rect& r) { objectBBox = r; }
+  void setTransform(const Transform2D& tf) { gradTransform = tf; }
 };
 
 // ideally Brush and Pen will get merged into the SVG styles

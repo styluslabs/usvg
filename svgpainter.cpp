@@ -412,10 +412,8 @@ Brush SvgPainter::gradientBrush(const SvgGradient* gradnode, const SvgNode* dest
   }
   else
     grad.setObjectBBox(Rect());
-  Brush b(&grad);
-  if(gradnode->hasTransform())
-    b.setMatrix(gradnode->getTransform());
-  return b;
+  grad.setTransform(gradnode->getTransform());  // identity if no gradientTransform
+  return Brush(&grad);
 }
 
 void SvgPainter::resolveFont(SvgDocument* doc)  //, const char* families)

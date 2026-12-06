@@ -774,6 +774,12 @@ NVGpaint Painter::getGradientPaint(const Gradient* grad)
     nvgTransformMultiply(paint.xform, xform);
     nvgTransformTranslate(xform, origin.x, origin.y);
     nvgTransformMultiply(paint.xform, xform);
+    if(!grad->gradTransform.isIdentity()) {
+      const Transform2D& tf = grad->gradTransform;
+      for(int ii = 0; ii < 6; ++ii)
+        xform[ii] = tf.m[ii];
+      nvgTransformMultiply(paint.xform, xform);
+    }
   }
   if(grad->coordinateMode() == Gradient::ObjectBoundingMode && grad->objectBBox.isValid()) {
     nvgTransformScale(xform, grad->objectBBox.width(), grad->objectBBox.height());
