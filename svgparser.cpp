@@ -297,6 +297,13 @@ static void pathArc(Path2D& path, real rx, real ry,
 
   rx = std::abs(rx);
   ry = std::abs(ry);
+  // SVG spec (implementation notes): arc w/ identical endpoints is omitted, and arc w/ zero radius is a line
+  if(x == curx && y == cury)
+    return;
+  if(rx == 0 || ry == 0) {
+    path.lineTo(x, y);
+    return;
+  }
 
   x_axis_rotation = x_axis_rotation * M_PI/180;
   sin_th = std::sin(x_axis_rotation);
