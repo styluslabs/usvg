@@ -813,7 +813,7 @@ Point SvgPainter::drawTextText(const SvgTspan* node, Point pos,
 
       if(!textPath.empty()) {
         Point normal;
-        Point pt = textPath.positionAlongPath(pos.x - textPathOffset, &normal);
+        Point pt = textPath.positionAlongPath(pos.x + textPathOffset, &normal);
         if(pt.isNaN())
           continue;  // if position is not on path, glyph is not rendered
         p->translate(pt);

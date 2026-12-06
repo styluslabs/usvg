@@ -382,6 +382,8 @@ real Path2D::pathLength() const
 // note that offset is not normalized - to use a normalized offset, multiply by pathLength()
 Point Path2D::positionAlongPath(real offset, Point* normal_out) const
 {
+  if(offset < 0)
+    return Point(NaN, NaN);  // before start of path
   real dx = 0, dy = 0, dr = 0, length = 0;
   for(size_t ii = 1; ii < points.size(); ++ii) {
     dx = points[ii].x - points[ii-1].x;
