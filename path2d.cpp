@@ -124,6 +124,11 @@ void Path2D::addArc(real cx, real cy, real rx, real ry, real startRad, real swee
 
 Path2D& Path2D::addEllipse(real cx, real cy, real rx, real ry)
 {
+  // SVG: zero (or negative) radius disables rendering - just add center point (so circle can still be saved)
+  if(!(rx > 0 && ry > 0)) {
+    moveTo(cx, cy);
+    return *this;
+  }
   moveTo(cx + rx, cy);
   addArc(cx, cy, rx, ry, 0, 2*M_PI);
   return *this;

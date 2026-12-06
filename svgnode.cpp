@@ -891,7 +891,8 @@ Transform2D SvgDocument::viewBoxTransform() const
 {
   Transform2D tf;
   Rect source = m_viewBox;
-  if(source.isValid()) {
+  // SVG says viewBox w/ zero width or height disables rendering; we just ignore it
+  if(source.isValid() && source.width() > 0 && source.height() > 0) {
     Rect target = viewportRect();
     if(source != target) {
       real sx = target.width() / source.width();
