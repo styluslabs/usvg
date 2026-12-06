@@ -510,7 +510,7 @@ void SvgWriter::_serialize(SvgFont* node)
 {
   xml.writeStartElement("font");
   serializeNodeAttr(node);
-  xml.writeAttribute("horz-adv-x", node->m_horizAdvX);
+  xml.writeAttribute("horiz-adv-x", node->m_horizAdvX);
 
   xml.writeStartElement("font-face");
   xml.writeAttribute("font-family", node->familyName());
