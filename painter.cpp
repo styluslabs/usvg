@@ -745,7 +745,8 @@ NVGpaint Painter::getGradientPaint(const Gradient* grad)
             c0 = sRGBtoLinear(stops[sidx].second);
             c1 = sRGBtoLinear(stops[sidx+1].second);
           }
-          ColorF c = colorInterpF(c0, c1, (f - stops[sidx].first)/(stops[sidx+1].first - stops[sidx].first));
+          real ds = stops[sidx+1].first - stops[sidx].first;  // 0 for stops w/ same offset (hard color step)
+          ColorF c = colorInterpF(c0, c1, ds > 0 ? (f - stops[sidx].first)/ds : 1);
           img[pidx] = linearTosRGB(c).color;  // this is why we can't use nvgMultiGradient for this case
           f += fstep;
         }
