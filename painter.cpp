@@ -463,6 +463,9 @@ void Painter::fillRect(Rect rect, Color c)
 
 void Painter::drawImage(const Rect& dest, const Image& image, Rect src, int flags)
 {
+  // nothing to draw for empty image (e.g. failed to load) or empty source rect
+  if(image.width <= 0 || image.height <= 0 || (src.isValid() && (src.width() <= 0 || src.height() <= 0)))
+    return;
   // we are using the fact that a nanovg instance assigns monotonically increasing image (texture) handles
   int handle;
   if(this == cachingPainter && !imgHandles.empty() && image.painterHandle >= imgHandles.front())
