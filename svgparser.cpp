@@ -194,17 +194,19 @@ Color parseColor(StringRef str, const Color& dflt)
     int advance;
     if(*compoStr == '(') ++compoStr;
     real r = toReal(compoStr, 0, &advance);  compoStr += advance;  compoStr.trimL();
-    if(*compoStr == '%') { r *= 2.55; ++compoStr; compoStr.trimL(); }
+    if(*compoStr == '%') { r = r*255/100; ++compoStr; compoStr.trimL(); }
     if(*compoStr == ',') { ++compoStr;  compoStr.trimL(); }
     real g = toReal(compoStr, 0, &advance);  compoStr += advance;  compoStr.trimL();
-    if(*compoStr == '%') { g *= 2.55; ++compoStr; compoStr.trimL(); }
+    if(*compoStr == '%') { g = g*255/100; ++compoStr; compoStr.trimL(); }
     if(*compoStr == ',') { ++compoStr;  compoStr.trimL(); }
     real b = toReal(compoStr, NaN, &advance);  compoStr += advance;  compoStr.trimL();
-    if(*compoStr == '%') { b *= 2.55; ++compoStr; compoStr.trimL(); }
+    if(*compoStr == '%') { b = b*255/100; ++compoStr; compoStr.trimL(); }
     // rgba() uses 0 - 1 for opacity, not 0 - 255!
     if(*compoStr == ',') { ++compoStr;  compoStr.trimL(); }
     real a = toReal(compoStr, 1, &advance);  //compoStr += advance;  compoStr.trimL();
-    return std::isnan(b) ? dflt : Color(int(r), int(g), int(b), int(a*255));
+    // round (rather than truncate) so that, e.g., 100% gives 255 and alpha is unchanged by save and reload
+    auto toByte = [](real x) { return int(std::min(std::max(x, real(0)), real(255)) + real(0.5)); };
+    return std::isnan(b) ? dflt : Color(toByte(r), toByte(g), toByte(b), toByte(a*255));
   }
 
   if(colorLower == "none")
