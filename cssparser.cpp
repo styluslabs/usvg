@@ -295,6 +295,15 @@ void css_stylesheet::parse_stylesheet(const char* str)  //, const char* baseurl)
     if(pos == tstring::npos)
       break;
     */
+    // at-rules (@import, @media, @font-face, etc.) are not supported - skip statement or entire block
+    if(text[pos] == '@') {
+      pos = text.find_first_of("{;", pos);
+      if(pos != std::string::npos && text[pos] == '{')
+        pos = find_close_bracket(text, pos, '{', '}');
+      if(pos != std::string::npos)
+        pos = text.find_first_not_of(" \n\r\t", pos + 1);
+      continue;
+    }
     size_t style_start = text.find("{", pos);
     size_t style_end  = text.find("}", pos);
     if(style_start != std::string::npos && style_end != std::string::npos) {
