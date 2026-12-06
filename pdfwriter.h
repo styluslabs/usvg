@@ -106,6 +106,7 @@ private:
   void _draw(const SvgPath* node);
   void _draw(const SvgImage* node);
   void _draw(const SvgUse* node);
+  std::vector<const SvgUse*> useStack;  // to detect recursive <use>
   void _draw(const SvgText* node);
   void _draw(const SvgTspan* node);
   //void _draw(const SvgCustomNode* node);

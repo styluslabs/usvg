@@ -586,11 +586,18 @@ void SvgPainter::_draw(const SvgPath* node)
     state.strokeServer->m_renderedBounds.rectUnion(node->cachedBounds());
 }
 
+// <use> referencing itself or an ancestor (directly or through other <use>s) is an error; skip inner reference
+static bool isRecursiveUse(const std::vector<const SvgUse*>& useStack, const SvgUse* node)
+{
+  return std::find(useStack.begin(), useStack.end(), node) != useStack.end();
+}
+
 void SvgPainter::_draw(const SvgUse* node)
 {
   const SvgNode* target = node->target();
-  if(!target)  // should not normally happen since node will have invalid bounds
+  if(!target || isRecursiveUse(useStack, node))  // !target should not normally happen since node will have invalid bounds
     return;
+  useStack.push_back(node);
   Rect m_bounds = node->viewport(); //m_bounds;
   Transform2D oldtf = p->getTransform();
   p->translate(m_bounds.origin());
@@ -615,6 +622,7 @@ void SvgPainter::_draw(const SvgUse* node)
   draw(target);
   if(--insideUse == 0 && dirtyRect.isValid())
     target->invalidateBounds(true);
+  useStack.pop_back();
 
   dirtyRect = oldDirty;
   p->setTransform(oldtf);
@@ -683,8 +691,9 @@ Rect SvgPainter::_bounds(const SvgPath* node)
 Rect SvgPainter::_bounds(const SvgUse* node)
 {
   const SvgNode* target = node->target();
-  if(!target)
+  if(!target || isRecursiveUse(useStack, node))
     return Rect();
+  useStack.push_back(node);
   Rect m_bounds = node->viewport();  //m_bounds;
   if(target->type() == SvgNode::DOC)
     ((SvgDocument*)target)->setUseSize(m_bounds.width(), m_bounds.height());
@@ -693,6 +702,7 @@ Rect SvgPainter::_bounds(const SvgUse* node)
   target->invalidateBounds(true);
   Rect b = bounds(target);
   target->invalidateBounds(true);
+  useStack.pop_back();
   p->translate(-m_bounds.origin());
   if(target->type() == SvgNode::DOC)
     ((SvgDocument*)target)->setUseSize(0, 0);

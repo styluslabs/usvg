@@ -31,6 +31,7 @@ public:
   Transform2D initialTransformInv;
   Rect dirtyRect;
   int insideUse = 0;
+  std::vector<const SvgUse*> useStack;  // <use> nodes being drawn or bounded, to detect recursive references
 
   SvgPainter(Painter* _p) : p(_p) {}
   void drawNode(const SvgNode* node, const Rect& dirty = Rect());

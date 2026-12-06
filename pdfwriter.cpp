@@ -826,14 +826,17 @@ static void setDocSizeForUse(SvgDocument* doc, const Rect& bbox)
 void PdfWriter::_draw(const SvgUse* node)
 {
   const SvgNode* target = node->target();
-  if(!target)
+  // skip <use> referencing itself or an ancestor
+  if(!target || std::find(useStack.begin(), useStack.end(), node) != useStack.end())
     return;
+  useStack.push_back(node);
   Rect m_bounds = node->viewport();
   translate(m_bounds.left, m_bounds.top);
   if(target->type() == SvgNode::DOC)
     setDocSizeForUse((SvgDocument*)target, m_bounds);
   draw(target);
   translate(-m_bounds.left, -m_bounds.top);
+  useStack.pop_back();
 }
 
 void PdfWriter::_draw(const SvgText* node)
