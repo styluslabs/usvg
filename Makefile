@@ -1,4 +1,4 @@
-# usvg test; uses shared Makefile fragments from ulib/make
+# usvgrender (render SVG to PNG and save SVG; tests are in scribbletest/svgtest.cpp); uses shared Makefile fragments from ulib/make
 
 # if source contains ../ paths, this should be the <current> directory; if ../../, <parent>/<current>; etc.
 # - this ensures object files remain under build directory
@@ -9,7 +9,7 @@ WARN_FLAGS = -Wshadow -Wno-unused-function
 
 include ../ulib/make/shared.mk
 
-TARGET = usvgtest
+TARGET = usvgrender
 #TARGET = svgconcat
 SOURCES = \
   svgnode.cpp \
@@ -18,7 +18,7 @@ SOURCES = \
   svgpainter.cpp \
   svgwriter.cpp \
   cssparser.cpp \
-  test/usvgtest.cpp
+  test/usvgrender.cpp
 #  test/svgconcat.cpp
 
 SOURCES += \

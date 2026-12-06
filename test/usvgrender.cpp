@@ -43,7 +43,7 @@ static Image paintDoc(SvgDocument* doc, int paintflags, const std::string& outpn
 int main(int argc, char* argv[])
 {
   if(argc < 2) {
-    PLATFORM_LOG("Usage: usvgtest <testfile.svg>\n");
+    PLATFORM_LOG("Usage: usvgrender <file.svg>\n");
     return -100;
   }
   const char* svgfile = argv[1];
