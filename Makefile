@@ -40,8 +40,4 @@ DEFS = PUGIXML_NO_XPATH PUGIXML_NO_EXCEPTIONS NO_PAINTER_GL NO_PAINTER_SWU NO_MI
 
 LIBS =
 
-# fonts embedded as C arrays (see ulib/make/embed.mk)
-EMBED = test/Roboto-Regular.ttf
-include ../ulib/make/embed.mk
-
 include ../ulib/make/unix.mk

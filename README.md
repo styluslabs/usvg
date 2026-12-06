@@ -21,7 +21,7 @@ Also includes the 2D graphics layer used by usvg and [ugui](https://github.com/s
 
 ### Example ###
 
-On Linux, clone [Write](https://github.com/styluslabs/Write), then `cd usvg && make` to generate `build/Release/usvgrender`.  Run `usvgrender <somefile>.svg` to render with the software renderer to <somefile>_xc_out.png (default rasterizer) and <somefile>_out.png (scanline rasterizer), and save SVG to <somefile>_out.svg.  This will also compare the rendered image to <somefile>_ref.png if present.
+On Linux, clone [Write](https://github.com/styluslabs/Write), then `cd usvg && make` to generate `build/Release/usvgrender`.  Run `usvgrender <somefile>.svg` to render with the software renderer to <somefile>_xc_out.png (default rasterizer) and <somefile>_out.png (scanline rasterizer), and save SVG to <somefile>_out.svg.  This will also compare the rendered image to <somefile>_ref.png if present.  Fonts are loaded with `--font [<name>=]<file.ttf>` (first one is the default font); if none are given, Write's `scribbleres/fonts/Roboto-Regular.ttf` is used if found, otherwise text is not rendered.
 
 Tests (parsing, CSS, bounds, saving, and rendering against reference images) are in Write's [scribbletest](https://github.com/pbsurf/scribbletest) (`svgtest.cpp` and `usvg/`), run by `WriteTest` (`cd syncscribble && make DEBUG=1 test`, or `WriteTest --usvg` for just these tests).
 

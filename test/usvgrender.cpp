@@ -21,8 +21,7 @@
 #include "nanovg.h"
 #include "nanovg_sw.h"
 
-// generated from Roboto-Regular.ttf by ulib/bin2c.c (see EMBED in Makefile)
-#include "Roboto-Regular.inl"
+// usvgrender: render SVG file w/ software renderer (w/ and w/o XC rasterizer) and save SVG; see usage below
 
 static Image paintDoc(SvgDocument* doc, int paintflags, const std::string& outpngfile)
 {
@@ -40,13 +39,36 @@ static Image paintDoc(SvgDocument* doc, int paintflags, const std::string& outpn
   return image;
 }
 
+static int usage()
+{
+  PLATFORM_LOG("Usage: usvgrender [--font [<name>=]<file.ttf>]... <file.svg>\n"
+      "  Renders <file>.svg to <file>_xc_out.png (XC rasterizer) and <file>_out.png (scanline rasterizer), compares\n"
+      "  latter to <file>_ref.png if present, and saves SVG to <file>_out.svg\n"
+      "  --font  load font file, w/ name for font-family (default: file name w/o extension); first font loaded is\n"
+      "          the default font; if no --font, Write's scribbleres/fonts/Roboto-Regular.ttf is used if found\n");
+  return -100;
+}
+
 int main(int argc, char* argv[])
 {
-  if(argc < 2) {
-    PLATFORM_LOG("Usage: usvgrender <file.svg>\n");
-    return -100;
+  const char* svgfile = NULL;
+  std::vector<std::pair<std::string, std::string>> fonts;  // name, file
+  for(int ii = 1; ii < argc; ++ii) {
+    if(strcmp(argv[ii], "--font") == 0 && ii + 1 < argc) {
+      std::string arg = argv[++ii];
+      size_t eq = arg.find('=');
+      if(eq != std::string::npos)
+        fonts.emplace_back(arg.substr(0, eq), arg.substr(eq + 1));
+      else
+        fonts.emplace_back(FSPath(arg).baseName(), arg);
+    }
+    else if(argv[ii][0] == '-' || svgfile)
+      return usage();
+    else
+      svgfile = argv[ii];
   }
-  const char* svgfile = argv[1];
+  if(!svgfile || strlen(svgfile) < 5)
+    return usage();
   std::string filebase(svgfile, strlen(svgfile)-4);
   std::string refpngfile = filebase + "_ref.png";
   std::string outpngfile = filebase + "_out.png";
@@ -54,7 +76,25 @@ int main(int argc, char* argv[])
 
   int res = 0;
   Painter::initFontStash(FONS_SUMMED);  //FONS_SDF
-  Painter::loadFontMem("sans", Roboto_Regular_ttf, Roboto_Regular_ttf_len);
+  if(fonts.empty()) {
+    // fallback: font from Write repo, relative to executable (build/<config>/) or to current dir (usvg/)
+    const char* rel = "scribbleres/fonts/Roboto-Regular.ttf";
+    for(FSPath f : {FSPath(FSPath(argv[0]).parentPath(), std::string("../../../") + rel), FSPath(std::string("../") + rel)}) {
+      if(f.exists()) {
+        fonts.emplace_back("sans", f.path);
+        break;
+      }
+    }
+  }
+  int nfonts = 0;
+  for(auto& font : fonts) {
+    if(Painter::loadFont(font.first.c_str(), font.second.c_str()))
+      ++nfonts;
+    else
+      PLATFORM_LOG("Unable to load font %s\n", font.second.c_str());
+  }
+  if(!nfonts)
+    PLATFORM_LOG("Warning: no fonts loaded, so text will not be rendered (use --font <file.ttf>)\n");
 
   SvgDocument* doc = SvgParser().parseFile(svgfile);
 
