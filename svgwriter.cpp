@@ -51,7 +51,8 @@ int SvgWriter::writeNumbersList(char* str, const std::vector<real>& vals, char s
     ii += realToStr(str + ii, val, prec);
     str[ii++] = sep;
   }
-  str[--ii] = '\0';  // overwrite trailing separator
+  if(ii > 0) --ii;  // overwrite trailing separator (if any)
+  str[ii] = '\0';
   return ii;  // note return value does not include null terminator
 }
 
@@ -132,8 +133,12 @@ void SvgWriter::writeAttribute(const SvgAttr& attr)
       // remove -1 used to terminate dash array (and any extra -1 from before this fix was added)
       while(!dashes.empty() && dashes.back() < 0)
         dashes.pop_back();
-      writeNumbersList(xml.getTemp(dashes.size()*(REAL_TO_STR_MAX_LEN + 1) + 1), dashes, ' ');
-      xml.writeAttribute(attr.name(), xml.getTemp());
+      if(dashes.empty())
+        xml.writeAttribute(attr.name(), "none");
+      else {
+        writeNumbersList(xml.getTemp(dashes.size()*(REAL_TO_STR_MAX_LEN + 1) + 1), dashes, ' ');
+        xml.writeAttribute(attr.name(), xml.getTemp());
+      }
     }
     else
       xml.writeAttribute(attr.name(), attr.stringVal());
