@@ -268,6 +268,9 @@ void SvgWriter::_serialize(SvgGradient* node)
   serializeNodeAttr(node);
   xml.writeAttribute("gradientUnits",
       m_gradient.coordinateMode() == Gradient::ObjectBoundingMode ? "objectBoundingBox" : "userSpaceOnUse");
+  // gradient w/ stops from another gradient
+  if(node->m_link && node->m_link->xmlId()[0])
+    xml.writeAttribute("xlink:href", std::string("#") + node->m_link->xmlId());
 
   if(m_gradient.type == Gradient::Linear) {
     const Gradient::LinearGradCoords& g = m_gradient.coords.linear;

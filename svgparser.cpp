@@ -658,7 +658,8 @@ void SvgParser::parseBaseGradient(SvgGradient* gradNode)
 {
   StringRef link = useHref();
   StringRef trans = useAttribute("gradientTransform");
-  StringRef spread = useAttribute("spreadMethod");
+  // spreadMethod is not supported (Gradient::setSpread() is a no-op), so leave it as a regular attribute to
+  //  preserve it when saving
   StringRef units = useAttribute("gradientUnits");
   // color-interpolation is actually a presentation attribute which can be set on any element...
   StringRef interp = useAttribute("color-interpolation");
@@ -683,8 +684,6 @@ void SvgParser::parseBaseGradient(SvgGradient* gradNode)
     gradNode->setTransform(tf);
 
   Gradient& grad = gradNode->m_gradient;
-  grad.setSpread(Gradient::Spread(parseEnum(spread, {{"pad", Gradient::PadSpread},
-        {"reflect", Gradient::ReflectSpread}, {"repeat", Gradient::RepeatSpread}}, Gradient::PadSpread)));
   grad.setCoordinateMode(
     units == "userSpaceOnUse" ? Gradient::userSpaceOnUseMode : Gradient::ObjectBoundingMode);
   grad.setColorInterp(interp == "linearRGB" ? Gradient::LinearColorInterp : Gradient::sRGBColorInterp);
