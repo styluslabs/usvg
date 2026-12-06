@@ -2,7 +2,7 @@
 
 #include "svgnode.h"
 #include "ulib/stringutil.h"
-#include "ulib/painter.h"
+#include "painter.h"
 
 #ifndef NO_CSS
 #include "cssparser.h"

@@ -260,7 +260,7 @@ Point Transform2D::mult(const Point& p) const
 }
 
 #ifndef NDEBUG
-#include "platformutil.h"  // for ASSERT
+#include "ulib/platformutil.h"  // for ASSERT
 #endif
 
 Rect Transform2D::mult(const Rect& r) const

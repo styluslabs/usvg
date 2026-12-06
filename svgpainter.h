@@ -1,6 +1,6 @@
 #pragma once
 #include "svgnode.h"
-#include "ulib/painter.h"
+#include "painter.h"
 
 class SvgPainter
 {

@@ -4,9 +4,9 @@
 #include <memory>
 #include <list>
 #include <unordered_map>
-#include "ulib/path2d.h"
-#include "ulib/image.h"
-#include "ulib/color.h"  // for Color and Gradient
+#include "path2d.h"
+#include "image.h"
+#include "color.h"  // for Color and Gradient
 
 #ifndef NDEBUG
 #define DEBUG_CACHED_BOUNDS 1

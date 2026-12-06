@@ -2,7 +2,7 @@
 #include <mutex>
 #include <memory>
 
-#include "platformutil.h"
+#include "ulib/platformutil.h"
 #include "painter.h"
 #include "path2d.h"
 #include "image.h"
@@ -260,7 +260,7 @@ bool Painter::sRGB() const
 }
 
 #ifdef FONS_WPATH
-#include "fileutil.h"
+#include "ulib/fileutil.h"
 #define FONS_PATH(x) ((const char*)PLATFORM_STR(x))
 #else
 #define FONS_PATH(x) (x)

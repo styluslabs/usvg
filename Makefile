@@ -23,10 +23,10 @@ SOURCES = \
 
 SOURCES += \
   ../pugixml/src/pugixml.cpp \
-  ../ulib/geom.cpp \
-  ../ulib/image.cpp \
-  ../ulib/path2d.cpp \
-  ../ulib/painter.cpp \
+  geom.cpp \
+  image.cpp \
+  path2d.cpp \
+  painter.cpp \
   ../nanovgXC/src/nanovg.c \
 
 #SOURCES += \
